@@ -1,0 +1,39 @@
+
+name: Legacy LSPosed Debug Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare Legacy-only build
+        run: |
+          chmod +x gradlew
+          rm -f app/src/main/resources/META-INF/xposed/module.prop
+          rm -f app/src/main/resources/META-INF/xposed/java_init.list
+
+      - name: Build Debug APK
+        run: ./gradlew :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TeleVip-Next-Legacy-Test
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          
