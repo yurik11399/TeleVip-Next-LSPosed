@@ -32,9 +32,9 @@ public class UpdateVersionTest {
     @Test
     public void allowedDownloadUrlEnforcesRepoPrefix() {
         assertTrue(UpdateVersion.isAllowedDownloadUrl(
-                "https://github.com/doandat943/TeleVip-Next-LSPosed/releases/download/v1.2.4/TeleVip-Next-v1.2.4.apk"));
+                "https://github.com/yurik11399/TeleVip-Next-LSPosed/releases/download/v1.2.4/TeleVip-Next-v1.2.4.apk"));
         assertFalse(UpdateVersion.isAllowedDownloadUrl("https://evil.com/TeleVip.apk"));
-        assertFalse(UpdateVersion.isAllowedDownloadUrl("http://github.com/doandat943/TeleVip-Next-LSPosed/releases/download/v1.2.4/a.apk"));
+        assertFalse(UpdateVersion.isAllowedDownloadUrl("http://github.com/yurik11399/TeleVip-Next-LSPosed/releases/download/v1.2.4/a.apk"));
         assertFalse(UpdateVersion.isAllowedDownloadUrl(null));
     }
 
