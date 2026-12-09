@@ -80,6 +80,7 @@ android {
 
     buildTypes {
         debug {
+            applicationIdSuffix ".test"
             buildConfigField "boolean", "IS_DEV_BUILD", "true"
         }
         release {
