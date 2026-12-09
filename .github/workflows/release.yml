@@ -17,6 +17,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Prepare Legacy-only release build
+        run: |
+          rm -f app/src/main/resources/META-INF/xposed/module.prop
+          rm -f app/src/main/resources/META-INF/xposed/java_init.list
+
       - name: Build and test APKs
         id: build
         uses: ./.github/actions/build-apk
