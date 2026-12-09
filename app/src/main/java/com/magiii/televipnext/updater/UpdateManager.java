@@ -113,9 +113,9 @@ public final class UpdateManager {
     public static final String EXTRA_MODULE_DISPLAY_TAG = "module_display_tag";
 
     private static final String RELEASES_API_URL =
-            "https://api.github.com/repos/doandat943/TeleVip-Next-LSPosed/releases/latest";
+            "https://api.github.com/repos/yurik11399/TeleVip-Next-LSPosed/releases/latest";
     private static final String RELEASES_LATEST_URL =
-            "https://github.com/doandat943/TeleVip-Next-LSPosed/releases/latest";
+            "https://github.com/yurik11399/TeleVip-Next-LSPosed/releases/latest";
 
     private static final String PREF_ETAG = "UpdateETag";
     private static final String PREF_CACHED_JSON = "UpdateCachedReleaseJson";
