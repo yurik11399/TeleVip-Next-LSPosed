@@ -8,7 +8,7 @@ import java.util.Locale;
 public final class UpdateVersion {
 
     public static final String ALLOWED_DOWNLOAD_PREFIX =
-            "https://github.com/doandat943/TeleVip-Next-LSPosed/releases/download/";
+            "https://github.com/yurik11399/TeleVip-Next-LSPosed/releases/download/";
 
     private UpdateVersion() {}
 
