@@ -85,9 +85,27 @@ public abstract class BaseMethodHook {
 
     protected void afterMethod(MethodHookParam param) throws Throwable {}
 
+    /**
+     * Invokes the before callback without applying the framework-agnostic
+     * exception policy. Backends that emulate a framework's native callback
+     * failure semantics may catch the exception and restore callback state.
+     */
+    public final void invokeBeforeOrThrow(MethodHookParam param) throws Throwable {
+        beforeMethod(param);
+    }
+
+    /**
+     * Invokes the after callback without applying the framework-agnostic
+     * exception policy. Backends that emulate a framework's native callback
+     * failure semantics may catch the exception and restore callback state.
+     */
+    public final void invokeAfterOrThrow(MethodHookParam param) throws Throwable {
+        afterMethod(param);
+    }
+
     public final void invokeBefore(MethodHookParam param) {
         try {
-            beforeMethod(param);
+            invokeBeforeOrThrow(param);
         } catch (Throwable e) {
             onError(e);
         }
@@ -95,7 +113,7 @@ public abstract class BaseMethodHook {
 
     public final void invokeAfter(MethodHookParam param) {
         try {
-            afterMethod(param);
+            invokeAfterOrThrow(param);
         } catch (Throwable e) {
             onError(e);
         }
