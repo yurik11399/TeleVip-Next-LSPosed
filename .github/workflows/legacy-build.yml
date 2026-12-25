@@ -1,4 +1,4 @@
-name: Legacy LSPosed Debug Build
+name: Legacy LSPosed Signed Test Build
 
 on:
   workflow_dispatch:
@@ -19,13 +19,6 @@ jobs:
         with:
           ref: legacy-audit/1.5.2-runtime
 
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-          cache: gradle
-
       - name: Prepare Legacy-only build
         run: |
           chmod +x gradlew
@@ -40,23 +33,35 @@ jobs:
           grep -R -n --include='*.java' 'newInstanceSpecial' app/src/main/java || true
           echo
           echo "Call sites through XposedCompat:"
-          grep -R -n --include='*.java' 'XposedCompat\.newInstanceSpecial' app/src/main/java || true
+          grep -R -n --include='*.java' 'XposedCompat\\.newInstanceSpecial' app/src/main/java || true
 
-      - name: Run unit tests and build Legacy APK
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon
+      - name: Build and test with persistent release key
+        id: build
+        uses: ./.github/actions/build-apk
+        with:
+          keystore_base64: ${{ secrets.KEYSTORE_BASE64 }}
+          release_store_password: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          release_key_alias: ${{ secrets.RELEASE_KEY_ALIAS }}
+          release_key_password: ${{ secrets.RELEASE_KEY_PASSWORD }}
 
-      - name: Verify Legacy APK registration
+      - name: Require persistent signing
+        env:
+          HAS_RELEASE_SIGNING: ${{ steps.build.outputs.has_release_signing }}
+        run: |
+          if [ "${HAS_RELEASE_SIGNING:-false}" != "true" ]; then
+            echo "::error::Persistent signing secrets are missing. Refusing to publish or distribute an ephemeral APK."
+            exit 1
+          fi
+          test -s app/build/outputs/apk/release/app-release.apk
+
+      - name: Verify Legacy APK registration and checksum
         shell: bash
         run: |
           python3 - <<'PY'
-          import glob
+          import hashlib
           import zipfile
 
-          apks = glob.glob("app/build/outputs/apk/debug/*.apk")
-          if len(apks) != 1:
-              raise SystemExit(f"Expected exactly one debug APK, found: {apks}")
-
-          apk = apks[0]
+          apk = "app/build/outputs/apk/release/app-release.apk"
           with zipfile.ZipFile(apk) as z:
               names = set(z.namelist())
               required = "assets/xposed_init"
@@ -65,26 +70,25 @@ jobs:
                   "META-INF/xposed/module.prop",
                   "META-INF/xposed/scope.list",
               )
-
               if required not in names:
                   raise SystemExit(f"Legacy entry point missing: {required}")
-
               entry = z.read(required).decode("utf-8").strip()
               if entry != "com.magiii.televipnext.MainHook":
                   raise SystemExit(f"Unexpected Legacy entry point: {entry!r}")
-
               present = [name for name in forbidden if name in names]
               if present:
                   raise SystemExit(f"Modern registration files leaked into Legacy APK: {present}")
 
-          print(f"Legacy registration verified: {apk}")
+          with open(apk, "rb") as f:
+              digest = hashlib.sha256(f.read()).hexdigest()
+          print(f"Signed Legacy APK: {apk}")
+          print(f"SHA-256: {digest}")
           print("Entry point: com.magiii.televipnext.MainHook")
-          print("Modern libxposed registration files: absent")
           PY
 
-      - name: Upload APK
+      - name: Upload persistently signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: TeleVip-Next-Legacy-Test
-          path: app/build/outputs/apk/debug/*.apk
+          name: TeleVip-Next-Legacy-Persistently-Signed
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
