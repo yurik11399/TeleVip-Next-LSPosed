@@ -1,5 +1,5 @@
 name: Build Android APKs
-description: Set up JDK 17, run unit tests, decode release keystore, build Debug/Release APKs, and upload artifacts.
+description: Set up JDK 17, run unit tests, decode the persistent release keystore, build Debug/Release APKs, and upload artifacts.
 
 inputs:
   keystore_base64:
@@ -21,7 +21,7 @@ inputs:
 
 outputs:
   has_release_signing:
-    description: Whether release keystore secrets were configured ('true' or 'false')
+    description: Whether release keystore secrets were configured and validated ('true' or 'false')
     value: ${{ steps.keystore.outputs.has_release_signing }}
 
 runs:
@@ -42,7 +42,7 @@ runs:
       shell: bash
       run: ./gradlew :app:testDebugUnitTest --no-daemon
 
-    - name: Decode release keystore
+    - name: Decode and validate persistent release keystore
       id: keystore
       shell: bash
       env:
@@ -51,15 +51,22 @@ runs:
         RELEASE_KEY_ALIAS: ${{ inputs.release_key_alias }}
         RELEASE_KEY_PASSWORD: ${{ inputs.release_key_password }}
       run: |
-        if [ -n "$KEYSTORE_BASE64" ] && [ -n "$RELEASE_STORE_PASSWORD" ] && [ -n "$RELEASE_KEY_ALIAS" ] && [ -n "$RELEASE_KEY_PASSWORD" ]; then
-          echo "$KEYSTORE_BASE64" | base64 --decode > /tmp/televip-release.jks
-          echo "RELEASE_STORE_FILE=/tmp/televip-release.jks" >> "$GITHUB_ENV"
-          echo "has_release_signing=true" >> "$GITHUB_OUTPUT"
-          echo "Release keystore decoded."
-        else
+        set -euo pipefail
+        if [ -z "$KEYSTORE_BASE64" ] || [ -z "$RELEASE_STORE_PASSWORD" ] || [ -z "$RELEASE_KEY_ALIAS" ] || [ -z "$RELEASE_KEY_PASSWORD" ]; then
           echo "has_release_signing=false" >> "$GITHUB_OUTPUT"
-          echo "Release signing secrets not configured; release APK will be unsigned."
+          echo "::warning::Persistent release signing secrets are not fully configured."
+          exit 0
         fi
+
+        KEYSTORE_PATH="$RUNNER_TEMP/televip-release.jks"
+        printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+        chmod 600 "$KEYSTORE_PATH"
+        test -s "$KEYSTORE_PATH"
+        keytool -list -keystore "$KEYSTORE_PATH" -storepass "$RELEASE_STORE_PASSWORD" -alias "$RELEASE_KEY_ALIAS" >/dev/null
+
+        echo "RELEASE_STORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+        echo "has_release_signing=true" >> "$GITHUB_OUTPUT"
+        echo "Persistent release keystore decoded and validated."
 
     - name: Build Debug and Release APKs
       shell: bash
@@ -68,6 +75,11 @@ runs:
         RELEASE_KEY_ALIAS: ${{ inputs.release_key_alias }}
         RELEASE_KEY_PASSWORD: ${{ inputs.release_key_password }}
       run: ./gradlew :app:assembleDebug :app:assembleRelease --no-daemon
+
+    - name: Remove temporary keystore
+      if: always()
+      shell: bash
+      run: rm -f "$RUNNER_TEMP/televip-release.jks"
 
     - name: Upload Debug APK
       uses: actions/upload-artifact@v4
