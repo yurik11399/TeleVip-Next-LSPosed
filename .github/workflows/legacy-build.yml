@@ -93,7 +93,7 @@ jobs:
             exit 1
           fi
           SIGNER_OUTPUT="$("$APKSIGNER" verify --print-certs "$APK")"
-          printf '%s\n' "$SIGNER_OUTPUT"
+          ACTUAL_CERT_SHA256="$(printf '%s\n' "$SIGNER_OUTPUT" | awk -F': ' '/certificate SHA-256 digest:/ {print tolower($2); exit}' | tr -d ':')"
           printf '%s\n' "$SIGNER_OUTPUT"
           EXPECTED_CERT_SHA256="c9c0bb23406b5c4767823851cc602d2f4b6806594b0881ecfc33541afa8af604"
           if [ "$ACTUAL_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
