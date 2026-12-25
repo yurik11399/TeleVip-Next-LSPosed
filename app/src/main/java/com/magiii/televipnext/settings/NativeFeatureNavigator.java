@@ -1335,14 +1335,9 @@ public final class NativeFeatureNavigator {
     private static Object invokeBestConstructor(Class<?> cls, Object[] args) {
         Object[] safeArgs = args != null ? args : new Object[0];
         try {
-            if (safeArgs.length == 0) {
-                Constructor<?> zeroArg = cls.getDeclaredConstructor();
-                zeroArg.setAccessible(true);
-                return zeroArg.newInstance();
-            }
-        } catch (Throwable ignored) {}
-
-        try {
+            // ReflectHelper already selects an exact zero-argument constructor when
+            // safeArgs is empty. Calling it here avoids retrying a constructor whose
+            // body has already thrown from Constructor.newInstance().
             return ReflectHelper.newInstance(cls, safeArgs);
         } catch (Throwable directError) {
             if (directError instanceof NoSuchMethodError || cls.getDeclaredConstructors().length == 0) {
