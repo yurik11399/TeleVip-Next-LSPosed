@@ -86,6 +86,22 @@ jobs:
           print("Entry point: com.magiii.televipnext.MainHook")
           PY
 
+          APK="app/build/outputs/apk/release/app-release.apk"
+          APKSIGNER="$(find "${ANDROID_HOME:-/opt/android-sdk}" -type f -name apksigner 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::apksigner was not found in the Android SDK."
+            exit 1
+          fi
+          SIGNER_OUTPUT="$("$APKSIGNER" verify --print-certs "$APK")"
+          printf '%s\\n' "$SIGNER_OUTPUT"
+          ACTUAL_CERT_SHA256="$(printf '%s\\n' "$SIGNER_OUTPUT" | awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {print tolower($2); exit}' | tr -d ':')"
+          EXPECTED_CERT_SHA256="c9c0bb23406b5c4767823851cc602d2f4b6806594b0881ecfc33541afa8af604"
+          if [ "$ACTUAL_CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "::error::Unexpected APK signer certificate. Expected $EXPECTED_CERT_SHA256, got ${ACTUAL_CERT_SHA256:-<empty>}."
+            exit 1
+          fi
+          echo "Persistent signer certificate SHA-256 verified: $ACTUAL_CERT_SHA256"
+
       - name: Upload persistently signed APK
         uses: actions/upload-artifact@v4
         with:
