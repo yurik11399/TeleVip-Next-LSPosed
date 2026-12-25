@@ -35,13 +35,17 @@ jobs:
         env:
           HAS_RELEASE_SIGNING: ${{ steps.build.outputs.has_release_signing }}
         run: |
+          if [ "${HAS_RELEASE_SIGNING:-false}" != "true" ]; then
+            echo "::error::Release signing is required. Refusing to publish an APK signed with an ephemeral debug key."
+            exit 1
+          fi
+          test -s app/build/outputs/apk/release/app-release.apk || {
+            echo "::error::Signed Release APK was not produced."
+            exit 1
+          }
           mkdir -p app/build/outputs/release-assets
           SAFE_TAG="${GITHUB_REF_NAME//\//-}"
-          if [ "${HAS_RELEASE_SIGNING:-false}" = "true" ] && [ -f app/build/outputs/apk/release/app-release.apk ]; then
-            cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/release-assets/TeleVip-Next-${SAFE_TAG}.apk"
-          else
-            cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/release-assets/TeleVip-Next-${SAFE_TAG}-debug.apk"
-          fi
+          cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/release-assets/TeleVip-Next-${SAFE_TAG}.apk"
 
       - name: Generate Release Notes
         run: python3 .github/scripts/changelog.py --output /tmp/release-notes.md
