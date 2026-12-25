@@ -690,12 +690,34 @@ public final class UpdateManager {
             }
 
             String version = UpdateVersion.normalize(tag);
-            String apkName = "TeleVip-Next-" + tag + ".apk";
-            String apkUrl = UpdateVersion.ALLOWED_DOWNLOAD_PREFIX + tag + "/" + apkName;
-            return new ReleaseInfo(tag, version, "", apkUrl, apkName, 0L, null, location);
+            String[] candidateNames = new String[]{
+                    "TeleVip-Next-" + tag + ".apk",
+                    "TeleVip-Next-" + tag + "-debug.apk"
+            };
+            for (String apkName : candidateNames) {
+                String apkUrl = UpdateVersion.ALLOWED_DOWNLOAD_PREFIX + tag + "/" + apkName;
+                if (isReleaseAssetAvailable(apkUrl)) {
+                    return new ReleaseInfo(tag, version, "", apkUrl, apkName, 0L, null, location);
+                }
+            }
+            return null;
         } catch (Throwable t) {
             Logger.e(t);
             return null;
+        }
+    }
+
+    private static boolean isReleaseAssetAvailable(String url) {
+        if (!UpdateVersion.isAllowedDownloadUrl(url)) return false;
+        Request req = new Request.Builder()
+                .url(url)
+                .head()
+                .header("User-Agent", "TeleVip-Next/" + BuildConfig.VERSION_NAME)
+                .build();
+        try (Response resp = HEAD_CLIENT.newCall(req).execute()) {
+            return resp.code() >= 200 && resp.code() < 400;
+        } catch (Throwable ignored) {
+            return false;
         }
     }
 
