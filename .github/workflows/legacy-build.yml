@@ -33,6 +33,15 @@ jobs:
           rm -f app/src/main/resources/META-INF/xposed/java_init.list
           rm -f app/src/main/resources/META-INF/xposed/scope.list
 
+      - name: Audit newInstanceSpecial references
+        shell: bash
+        run: |
+          echo "All source references to newInstanceSpecial:"
+          grep -R -n --include='*.java' 'newInstanceSpecial' app/src/main/java || true
+          echo
+          echo "Call sites through XposedCompat:"
+          grep -R -n --include='*.java' 'XposedCompat\.newInstanceSpecial' app/src/main/java || true
+
       - name: Run unit tests and build Legacy APK
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon
 
