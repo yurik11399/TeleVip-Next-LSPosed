@@ -54,7 +54,16 @@ public final class LegacyXposedBackend implements XposedCompat.Backend {
                 );
                 legacyParam.setObjectExtra(extraKey, compatParam);
 
-                callback.invokeBefore(compatParam);
+                try {
+                    callback.invokeBeforeOrThrow(compatParam);
+                } catch (Throwable callbackError) {
+                    XposedBridge.log(callbackError);
+                    // Match LSPosed LegacyApiSupport: discard partial callback state
+                    // and let the original method continue after a before-callback error.
+                    compatParam.setResultInternal(null);
+                    compatParam.setThrowableInternal(null);
+                    compatParam.clearReturnEarly();
+                }
                 if (compatParam.isReturnEarly()) {
                     if (compatParam.hasThrowable()) {
                         legacyParam.setThrowable(compatParam.getThrowable());
@@ -78,7 +87,21 @@ public final class LegacyXposedBackend implements XposedCompat.Backend {
                 }
 
                 compatParam.clearReturnEarly();
-                callback.invokeAfter(compatParam);
+                Object previousResult = compatParam.getResult();
+                Throwable previousThrowable = compatParam.getThrowable();
+                try {
+                    callback.invokeAfterOrThrow(compatParam);
+                } catch (Throwable callbackError) {
+                    XposedBridge.log(callbackError);
+                    // LSPosed restores the result/throwable that existed before
+                    // the failing after-callback, ignoring its partial changes.
+                    if (previousThrowable != null) {
+                        compatParam.setThrowableInternal(previousThrowable);
+                    } else {
+                        compatParam.setResultInternal(previousResult);
+                    }
+                    compatParam.clearReturnEarly();
+                }
 
                 if (compatParam.isReturnEarly()) {
                     if (compatParam.hasThrowable()) {
