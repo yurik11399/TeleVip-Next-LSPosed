@@ -31,6 +31,7 @@ jobs:
           chmod +x gradlew
           rm -f app/src/main/resources/META-INF/xposed/module.prop
           rm -f app/src/main/resources/META-INF/xposed/java_init.list
+          rm -f app/src/main/resources/META-INF/xposed/scope.list
 
       - name: Run unit tests and build Legacy APK
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --no-daemon
@@ -53,6 +54,7 @@ jobs:
               forbidden = (
                   "META-INF/xposed/java_init.list",
                   "META-INF/xposed/module.prop",
+                  "META-INF/xposed/scope.list",
               )
 
               if required not in names:
