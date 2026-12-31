@@ -36,6 +36,10 @@ public final class XposedCompat {
 
         void log(int priority, String tag, String msg);
 
+        default void log(int priority, String tag, String msg, Throwable tr) {
+            log(priority, tag, msg + (tr != null ? "\\n" + Log.getStackTraceString(tr) : ""));
+        }
+
         default String getFrameworkSummary() {
             return "Unknown";
         }
