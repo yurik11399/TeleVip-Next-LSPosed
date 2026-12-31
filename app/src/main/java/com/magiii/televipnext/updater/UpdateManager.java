@@ -125,9 +125,9 @@ public final class UpdateManager {
     public static final String EXTRA_MODULE_DISPLAY_TAG = "module_display_tag";
 
     private static final String RELEASES_API_URL =
-            "https://api.github.com/repos/doandat943/TeleVip-Next-LSPosed/releases/latest";
+            "https://api.github.com/repos/yurik11399/TeleVip-Next-LSPosed/releases/latest";
     private static final String RELEASES_LATEST_URL =
-            "https://github.com/doandat943/TeleVip-Next-LSPosed/releases/latest";
+            "https://github.com/yurik11399/TeleVip-Next-LSPosed/releases/latest";
 
     private static final String PREF_ETAG = "UpdateETag";
     private static final String PREF_CACHED_JSON = "UpdateCachedReleaseJson";
@@ -456,10 +456,6 @@ public final class UpdateManager {
 
     public static void launchInstall(Activity activity) {
         if (activity == null || latestRelease == null) return;
-        if (isEmbeddedMode()) {
-            openEmbeddedAssetsChannel(activity);
-            return;
-        }
         try {
             ReleaseInfo info = latestRelease;
             Intent intent = new Intent()
@@ -606,11 +602,7 @@ public final class UpdateManager {
                 if (TextUtils.isEmpty(release.apkUrl)) {
                     readyApkFile = null;
                     readyApkAuthority = null;
-                    if (isEmbeddedMode() && !TextUtils.isEmpty(release.htmlUrl)) {
-                        updateState(State.READY_TO_INSTALL, release);
-                    } else {
-                        updateState(State.IDLE, null);
-                    }
+                    updateState(State.IDLE, null);
                 } else if (!UpdateVersion.isAllowedDownloadUrl(release.apkUrl)) {
                     readyApkFile = null;
                     readyApkAuthority = null;
@@ -803,7 +795,7 @@ public final class UpdateManager {
     }
 
     static ReleaseInfo parseReleaseJson(String raw) {
-        return parseReleaseJson(raw, isEmbeddedMode());
+        return parseReleaseJson(raw, false);
     }
 
     static ReleaseInfo parseReleaseJson(String raw, boolean embeddedMode) {
@@ -916,9 +908,6 @@ public final class UpdateManager {
             }
 
             String version = UpdateVersion.normalize(tag);
-            if (isEmbeddedMode()) {
-                return new ReleaseInfo(tag, version, "", null, null, 0L, null, EMBEDDED_ASSETS_CHANNEL_URL);
-            }
             String apkName = "TeleVip-Next-" + tag + ".apk";
             String apkUrl = UpdateVersion.ALLOWED_DOWNLOAD_PREFIX + tag + "/" + apkName;
             if (!UpdateVersion.isAllowedDownloadUrl(apkUrl)) return null;
@@ -1195,9 +1184,7 @@ public final class UpdateManager {
         if (activity == null || info == null) return;
         String title = Translator.get(Keys.UpdateReadyTitle, info.tag);
         String subtitle = Translator.get(Keys.UpdateReadySubtitle);
-        String action = isEmbeddedMode()
-                ? Translator.get(Keys.UpdateOpenAssetsChannelAction)
-                : Translator.get(Keys.UpdateInstallAction);
+        String action = Translator.get(Keys.UpdateInstallAction);
         UpdateBanner.show(
                 activity,
                 false,
@@ -1237,9 +1224,7 @@ public final class UpdateManager {
         Dialog existing = activeReleaseDialog != null ? activeReleaseDialog.get() : null;
         if (existing != null && existing.isShowing()) return true;
 
-        String positiveLabel = isEmbeddedMode()
-                ? Translator.get(Keys.UpdateOpenAssetsChannelAction)
-                : null;
+        String positiveLabel = null;
         Dialog dialog = UpdateReleaseDialog.show(
                 fg,
                 info.tag,
