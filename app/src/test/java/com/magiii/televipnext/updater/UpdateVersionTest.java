@@ -32,15 +32,15 @@ public class UpdateVersionTest {
     @Test
     public void allowedDownloadUrlEnforcesRepoPrefix() {
         assertTrue(UpdateVersion.isAllowedDownloadUrl(
-                "https://github.com/doandat943/TeleVip-Next-LSPosed/releases/download/v1.2.4/TeleVip-Next-v1.2.4.apk"));
+                "https://github.com/yurik11399/TeleVip-Next-LSPosPosed/releases/download/v1.2.4/TeleVip-Next-v1.2.4.apk"));
         assertFalse(UpdateVersion.isAllowedDownloadUrl("https://evil.com/TeleVip.apk"));
-        assertFalse(UpdateVersion.isAllowedDownloadUrl("http://github.com/doandat943/TeleVip-Next-LSPosed/releases/download/v1.2.4/a.apk"));
-        assertFalse(UpdateVersion.isAllowedDownloadUrl("https://github.com/doandat943/TeleVip-Next-LSPosed/releases/download/v1.2.4/../../evil/repo/releases/download/v1/x.apk"));
-        assertFalse(UpdateVersion.isAllowedDownloadUrl("https://github.com/doandat943/TeleVip-Next-LSPosed/releases/download/%2e%2e/a.apk"));
-        assertFalse(UpdateVersion.isAllowedDownloadUrl("https://github.com/doandat943/TeleVip-Next-LSPosed/releases/download/v1.2.4/a.apk?token=1"));
-        assertFalse(UpdateVersion.isAllowedDownloadUrl("https://github.com/doandat943/TeleVip-Next-LSPosed/releases/download/v1.2.4/a.apk#frag"));
-        assertFalse(UpdateVersion.isAllowedDownloadUrl("https://github.com/doandat943/TeleVip-Next-LSPosed/releases/download/v1.2.4/extra/a.apk"));
-        assertFalse(UpdateVersion.isAllowedDownloadUrl("https://github.com/doandat943/TeleVip-Next-LSPosed/releases/download/v1.2.4/notapk.zip"));
+        assertFalse(UpdateVersion.isAllowedDownloadUrl("http://github.com/yurik11399/TeleVip-Next-LSPosPosed/releases/download/v1.2.4/a.apk"));
+        assertFalse(UpdateVersion.isAllowedDownloadUrl("https://github.com/yurik11399/TeleVip-Next-LSPosPosed/releases/download/v1.2.4/../../evil/repo/releases/download/v1/x.apk"));
+        assertFalse(UpdateVersion.isAllowedDownloadUrl("https://github.com/yurik11399/TeleVip-Next-LSPosPosed/releases/download/%2e%2e/a.apk"));
+        assertFalse(UpdateVersion.isAllowedDownloadUrl("https://github.com/yurik11399/TeleVip-Next-LSPosPosed/releases/download/v1.2.4/a.apk?token=1"));
+        assertFalse(UpdateVersion.isAllowedDownloadUrl("https://github.com/yurik11399/TeleVip-Next-LSPosPosed/releases/download/v1.2.4/a.apk#frag"));
+        assertFalse(UpdateVersion.isAllowedDownloadUrl("https://github.com/yurik11399/TeleVip-Next-LSPosPosed/releases/download/v1.2.4/extra/a.apk"));
+        assertFalse(UpdateVersion.isAllowedDownloadUrl("https://github.com/yurik11399/TeleVip-Next-LSPosPosed/releases/download/v1.2.4/notapk.zip"));
         assertFalse(UpdateVersion.isAllowedDownloadUrl(null));
     }
 
