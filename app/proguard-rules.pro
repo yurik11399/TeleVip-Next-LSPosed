@@ -2,6 +2,14 @@
 -keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*
 -keepattributes SourceFile,LineNumberTable
 
+# Legacy Xposed API 93 entry point is named by app/src/main/assets/xposed_init.
+# Keep the class and its lifecycle methods from R8 renaming or removal.
+-keep public class com.magiii.televipnext.MainHook {
+    public <init>();
+    public void initZygote(de.robv.android.xposed.IXposedHookZygoteInit$StartupParam);
+    public void handleLoadPackage(de.robv.android.xposed.callbacks.XC_LoadPackage$LoadPackageParam);
+}
+
 # Modern Xposed API 101/102 (compileOnly libxposed-api)
 -dontwarn io.github.libxposed.**
 -adaptresourcefilecontents META-INF/xposed/java_init.list
