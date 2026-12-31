@@ -51,6 +51,12 @@ public abstract class BaseMethodHook {
             return throwable != null;
         }
 
+        public void setThrowable(Throwable throwable) {
+            this.throwable = throwable;
+            this.result = null;
+            this.returnEarly = true;
+        }
+
         public void setResultInternal(Object result) {
             this.result = result;
             this.throwable = null;
