@@ -17,6 +17,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Prepare Legacy-only release build
+        run: |
+          rm -f app/src/main/resources/META-INF/xposed/module.prop
+          rm -f app/src/main/resources/META-INF/xposed/java_init.list
+          rm -f app/src/main/resources/META-INF/xposed/scope.list
+
       - name: Build and test APKs
         id: build
         uses: ./.github/actions/build-apk
@@ -30,18 +36,19 @@ jobs:
         env:
           HAS_RELEASE_SIGNING: ${{ steps.build.outputs.has_release_signing }}
         run: |
-          mkdir -p app/build/outputs/release-assets
-          if [ "${HAS_RELEASE_SIGNING:-false}" = "true" ] && [ -f app/build/outputs/apk/release/app-release.apk ]; then
-            ASSET_NAME=$(python3 .github/scripts/apk_naming.py module-name)
-            cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/release-assets/${ASSET_NAME}"
-          else
-            ASSET_NAME=$(python3 .github/scripts/apk_naming.py module-name --debug)
-            cp app/build/outputs/apk/debug/app-debug.apk "app/build/outputs/release-assets/${ASSET_NAME}"
+          if [ "${HAS_RELEASE_SIGNING:-false}" != "true" ]; then
+            echo "::error::Release signing is required. Refusing to publish an APK signed with an ephemeral debug key."
+            exit 1
           fi
+          test -s app/build/outputs/apk/release/app-release.apk || {
+            echo "::error::Signed Release APK was not produced."
+            exit 1
+          }
+          mkdir -p app/build/outputs/release-assets
+          SAFE_TAG="${GITHUB_REF_NAME//\//-}"
+          cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/release-assets/TeleVip-Next-${SAFE_TAG}.apk"
 
       - name: Generate Release Notes
-        env:
-          PATCHED_APK_URL: 'https://t.me/televipnext_assets'
         run: python3 .github/scripts/changelog.py --output /tmp/release-notes.md
 
       - name: Create GitHub Release
@@ -56,40 +63,9 @@ jobs:
           XPOSED_REPO_TOKEN: ${{ secrets.XPOSED_REPO_TOKEN }}
         run: python3 .github/scripts/publish_xposed_repo.py
 
-      - name: Notify Main Telegram Channel (@televipnext)
+      - name: Notify Telegram Channel
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
-          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           HAS_RELEASE_SIGNING: ${{ steps.build.outputs.has_release_signing }}
-          PATCHED_APK_URL: 'https://t.me/televipnext_assets'
         run: python3 .github/scripts/notify_telegram.py
-
-      - name: Patch Telegram Web universal APK
-        id: patch
-        uses: ./.github/actions/patch-apk
-        with:
-          build_type: ${{ steps.build.outputs.has_release_signing == 'true' && 'release' || 'debug' }}
-          abis: 'arm64-v8a,armeabi-v7a,x86,x86_64'
-          split_abis: 'false'
-          package_name: 'org.telegram.messenger.next'
-          app_label: 'Telegram Next'
-          keystore_base64: ${{ secrets.KEYSTORE_BASE64 }}
-          release_store_password: ${{ secrets.RELEASE_STORE_PASSWORD }}
-          release_key_alias: ${{ secrets.RELEASE_KEY_ALIAS }}
-          release_key_password: ${{ secrets.RELEASE_KEY_PASSWORD }}
-
-      - name: Notify Assets Telegram Channel (@televipnext_assets)
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
-          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_ASSETS_CHAT_ID != '' && secrets.TELEGRAM_ASSETS_CHAT_ID || '@televipnext_assets' }}
-          HAS_RELEASE_SIGNING: ${{ steps.build.outputs.has_release_signing }}
-          EXTRA_DOCUMENT_PATHS: ${{ steps.patch.outputs.apk_paths }}
-          COMPACT_CAPTION_ONLY: 'true'
-        run: |
-          python3 -m venv /tmp/tg-venv
-          /tmp/tg-venv/bin/pip install --quiet telethon cryptg
-          /tmp/tg-venv/bin/python .github/scripts/notify_telegram.py
