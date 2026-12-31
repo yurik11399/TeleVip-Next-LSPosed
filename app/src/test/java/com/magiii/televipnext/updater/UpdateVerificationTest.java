@@ -27,11 +27,11 @@ public class UpdateVerificationTest {
     @Test
     public void parseReleaseJsonRejectsDraftPrereleaseDisallowedUrlAndSelectsPreferredApk() {
         String draftJson = "{\"draft\":true,\"tag_name\":\"v2.0.0\",\"assets\":[{\"name\":\"TeleVip-Next-v2.0.0.apk\","
-                + "\"browser_download_url\":\"https://github.com/yurik11399/TeleVip-Next-LSPosPosed/releases/download/v2.0.0/TeleVip-Next-v2.0.0.apk\"}]}";
+                + "\"browser_download_url\":\"https://github.com/yurik11399/TeleVip-Next-LSPosed/releases/download/v2.0.0/TeleVip-Next-v2.0.0.apk\"}]}";
         assertNull(UpdateManager.parseReleaseJson(draftJson));
 
         String prereleaseJson = "{\"prerelease\":true,\"tag_name\":\"v2.0.0\",\"assets\":[{\"name\":\"TeleVip-Next-v2.0.0.apk\","
-                + "\"browser_download_url\":\"https://github.com/yurik11399/TeleVip-Next-LSPosPosed/releases/download/v2.0.0/TeleVip-Next-v2.0.0.apk\"}]}";
+                + "\"browser_download_url\":\"https://github.com/yurik11399/TeleVip-Next-LSPosed/releases/download/v2.0.0/TeleVip-Next-v2.0.0.apk\"}]}";
         assertNull(UpdateManager.parseReleaseJson(prereleaseJson));
 
         String evilUrlJson = "{\"tag_name\":\"v2.0.0\",\"assets\":[{\"name\":\"TeleVip-Next-v2.0.0.apk\","
@@ -43,13 +43,13 @@ public class UpdateVerificationTest {
         String validJson = "{"
                 + "\"tag_name\":\"v2.1.0\","
                 + "\"body\":\"Bug fixes\","
-                + "\"html_url\":\"https://github.com/yurik11399/TeleVip-Next-LSPosPosed/releases/tag/v2.1.0\","
+                + "\"html_url\":\"https://github.com/yurik11399/TeleVip-Next-LSPosed/releases/tag/v2.1.0\","
                 + "\"assets\":["
                 + "  {\"name\":\"other-helper.apk\",\"size\":100,"
-                + "   \"browser_download_url\":\"https://github.com/yurik11399/TeleVip-Next-LSPosPosed/releases/download/v2.1.0/other-helper.apk\","
+                + "   \"browser_download_url\":\"https://github.com/yurik11399/TeleVip-Next-LSPosed/releases/download/v2.1.0/other-helper.apk\","
                 + "   \"digest\":\"sha256:0000\"},"
                 + "  {\"name\":\"TeleVip-Next-v2.1.0.apk\",\"size\":204800,"
-                + "   \"browser_download_url\":\"https://github.com/yurik11399/TeleVip-Next-LSPosPosed/releases/download/v2.1.0/TeleVip-Next-v2.1.0.apk\","
+                + "   \"browser_download_url\":\"https://github.com/yurik11399/TeleVip-Next-LSPosed/releases/download/v2.1.0/TeleVip-Next-v2.1.0.apk\","
                 + "   \"digest\":\"sha256:" + HELLO_SHA256 + "\"}"
                 + "]}";
 
