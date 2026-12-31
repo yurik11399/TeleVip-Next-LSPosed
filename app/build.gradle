@@ -114,6 +114,7 @@ dependencies {
     implementation(libs.hiddenapibypass)
     implementation(libs.okhttp)
     implementation(libs.jcal)
+    compileOnly libs.api
     compileOnly libs.libxposed.api
     implementation(libs.gson)
     implementation(libs.core)
