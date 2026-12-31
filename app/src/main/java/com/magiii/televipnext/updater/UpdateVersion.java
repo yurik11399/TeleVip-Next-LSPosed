@@ -9,7 +9,7 @@ import java.util.Locale;
 public final class UpdateVersion {
 
     public static final String ALLOWED_DOWNLOAD_PREFIX =
-            "https://github.com/doandat943/TeleVip-Next-LSPosed/releases/download/";
+            "https://github.com/yurik11399/TeleVip-Next-LSPosed/releases/download/";
 
     private UpdateVersion() {}
 
@@ -76,7 +76,7 @@ public final class UpdateVersion {
         String rawPath = uri.getRawPath();
         String normPath = uri.normalize().getRawPath();
         if (rawPath == null || normPath == null || !rawPath.equals(normPath)) return false;
-        if (!normPath.startsWith("/doandat943/TeleVip-Next-LSPosed/releases/download/") || normPath.contains("//")) {
+        if (!normPath.startsWith("/yurik11399/TeleVip-Next-LSPosed/releases/download/") || normPath.contains("//")) {
             return false;
         }
         String[] segs = normPath.substring(1).split("/", -1);
