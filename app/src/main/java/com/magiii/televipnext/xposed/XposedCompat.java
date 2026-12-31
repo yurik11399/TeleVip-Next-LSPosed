@@ -140,6 +140,32 @@ public final class XposedCompat {
         return sb.toString();
     }
 
+    /** Formats framework metadata reported by the Legacy Xposed API. */
+    public static String formatLegacyFrameworkSummary(
+            String bridgeTag,
+            String classLoaderDesc,
+            boolean hasLspatchMarker,
+            int xposedApiVersion) {
+        String name;
+        if (hasLspatchMarker) {
+            name = "LSPatch";
+        } else {
+            name = inferFrameworkFromToken(bridgeTag);
+            if (name.isEmpty()) name = inferFrameworkFromToken(classLoaderDesc);
+            if (name.isEmpty() && bridgeTag != null) {
+                String cleaned = bridgeTag.trim();
+                if (cleaned.endsWith("-Bridge")) {
+                    cleaned = cleaned.substring(0, cleaned.length() - "-Bridge".length()).trim();
+                }
+                if (!cleaned.isEmpty() && !"Xposed".equalsIgnoreCase(cleaned)) name = cleaned;
+            }
+            if (name.isEmpty()) name = "Xposed";
+        }
+        return xposedApiVersion > 0
+                ? name + " (Legacy API " + xposedApiVersion + ")"
+                : name + " (Legacy)";
+    }
+
     private static String inferFrameworkFromToken(String token) {
         if (token == null || token.isEmpty()) return "";
         String lower = token.toLowerCase(Locale.US);
