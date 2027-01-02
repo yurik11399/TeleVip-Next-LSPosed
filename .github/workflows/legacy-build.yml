@@ -1,0 +1,43 @@
+name: Legacy API 93 Test Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Prepare Legacy-only build
+        run: |
+          chmod +x gradlew
+          rm -f app/src/main/resources/META-INF/xposed/module.prop
+          rm -f app/src/main/resources/META-INF/xposed/java_init.list
+          rm -f app/src/main/resources/META-INF/xposed/scope.list
+
+      - name: Run unit tests
+        run: ./gradlew :app:testDebugUnitTest :embedded:patcher:test --no-daemon
+
+      - name: Build Debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Upload Legacy Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TeleVip-Next-2.0.5-Legacy-Test
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
