@@ -78,7 +78,29 @@ Fix committed on `legacy-2.0.5`:
 - Change: update the fixture's GitHub release page/download URLs to the fork owner/repository.
 - The production updater behavior was not weakened and the test was not disabled.
 
-**Important:** this commit fixes the identified stale test fixture; it is not itself proof that the next workflow run passes. Re-run the workflow and inspect the result.
+## Successful debug build: v2.0.5
+
+The follow-up run completed successfully on 2027-01-02:
+
+- Workflow: **Legacy LSPosed Debug Build**, run **#27**.
+- Run ID: `53282657312`.
+- Branch: `legacy-2.0.5`.
+- Tested commit: `7c4b3959a3d9ef7016a48012568f96bd38914380`.
+- Job: `build`, conclusion: `success`.
+- Unit-test tasks completed successfully: `:app:testDebugUnitTest` and `:embedded:patcher:test`.
+- Debug APK task `:app:assembleDebug` completed successfully.
+- Artifact: `TeleVip-Next-2.0.5-Legacy-Test`, artifact ID `18458759580`.
+- Artifact SHA-256 (ZIP): `c06470acfcd8564275cbabee2537ea14fb81cb2e9f6c4928d0cd8fe6b94f8e66`.
+- Artifact expires 2027-04-02.
+
+This green run proves the test suite and debug APK assembly succeeded. It does **not** by itself prove the APK's internal Legacy/Modern registration contents, runtime compatibility on a device, or release-signature identity. Those remain mandatory checks before publishing or installing over an existing signed build.
+
+## Lessons / mistakes to avoid
+
+- Updating updater URLs in production code is not enough: update test fixtures and search the entire repository for stale fork-owned URLs. The first run failed specifically because a fixture was missed.
+- Preserve the existing workflow identity/name when editing workflows; avoid unnecessary workflow renames or replacement files that can confuse the Actions list and manual launch process.
+- A green Gradle build is only the build/test gate. Do not call the module verified or publish it until APK contents, device loading, and release signing are checked.
+- Do not treat warnings about deprecated APIs or GitHub Actions Node versions as build failures when the job conclusion is successful; track them separately if they become actionable.
 
 ## Quick checklist for the next update
 
