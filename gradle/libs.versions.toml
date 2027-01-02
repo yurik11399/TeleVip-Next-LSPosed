@@ -1,4 +1,5 @@
 [versions]
+api = "82"
 libxposedApi = "102.0.0"
 gradle = "8.13.2"
 gson = "2.13.2"
@@ -13,6 +14,7 @@ dobby = "1.2"
 libcxx = "30.0.16248370"
 
 [libraries]
+api = { module = "de.robv.android.xposed:api", version.ref = "api" }
 libxposed-api = { module = "io.github.libxposed:api", version.ref = "libxposedApi" }
 gradle = { module = "com.android.tools.build:gradle", version.ref = "gradle" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
