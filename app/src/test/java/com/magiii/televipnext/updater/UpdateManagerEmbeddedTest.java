@@ -24,10 +24,10 @@ public class UpdateManagerEmbeddedTest {
         String json = "{"
                 + "\"tag_name\":\"v2.0.0\","
                 + "\"body\":\"notes\","
-                + "\"html_url\":\"https://github.com/doandat943/TeleVip-Next-LSPosed/releases/tag/v2.0.0\","
+                + "\"html_url\":\"https://github.com/yurik11399/TeleVip-Next-LSPosed/releases/tag/v2.0.0\","
                 + "\"assets\":["
-                + "{\"name\":\"TeleVip-Next-v2.0.0.apk\",\"browser_download_url\":\"https://github.com/doandat943/TeleVip-Next-LSPosed/releases/download/v2.0.0/TeleVip-Next-v2.0.0.apk\",\"size\":5000000},"
-                + "{\"name\":\"TelegramWeb-TeleVipNext-v2.0.0.apk\",\"browser_download_url\":\"https://github.com/doandat943/TeleVip-Next-LSPosed/releases/download/v2.0.0/TelegramWeb-TeleVipNext-v2.0.0.apk\",\"size\":99000000}"
+                + "{\"name\":\"TeleVip-Next-v2.0.0.apk\",\"browser_download_url\":\"https://github.com/yurik11399/TeleVip-Next-LSPosed/releases/download/v2.0.0/TeleVip-Next-v2.0.0.apk\",\"size\":5000000},"
+                + "{\"name\":\"TelegramWeb-TeleVipNext-v2.0.0.apk\",\"browser_download_url\":\"https://github.com/yurik11399/TeleVip-Next-LSPosed/releases/download/v2.0.0/TelegramWeb-TeleVipNext-v2.0.0.apk\",\"size\":99000000}"
                 + "]}";
 
         UpdateManager.ReleaseInfo info = UpdateManager.parseReleaseJson(json, true);
@@ -50,9 +50,9 @@ public class UpdateManagerEmbeddedTest {
         String json = "{"
                 + "\"tag_name\":\"v2.0.0\","
                 + "\"body\":\"notes\","
-                + "\"html_url\":\"https://github.com/doandat943/TeleVip-Next-LSPosed/releases/tag/v2.0.0\","
+                + "\"html_url\":\"https://github.com/yurik11399/TeleVip-Next-LSPosed/releases/tag/v2.0.0\","
                 + "\"assets\":["
-                + "{\"name\":\"TeleVip-Next-v2.0.0.apk\",\"browser_download_url\":\"https://github.com/doandat943/TeleVip-Next-LSPosed/releases/download/v2.0.0/TeleVip-Next-v2.0.0.apk\",\"size\":5000000}"
+                + "{\"name\":\"TeleVip-Next-v2.0.0.apk\",\"browser_download_url\":\"https://github.com/yurik11399/TeleVip-Next-LSPosed/releases/download/v2.0.0/TeleVip-Next-v2.0.0.apk\",\"size\":5000000}"
                 + "]}";
 
         UpdateManager.ReleaseInfo info = UpdateManager.parseReleaseJson(json, true);
