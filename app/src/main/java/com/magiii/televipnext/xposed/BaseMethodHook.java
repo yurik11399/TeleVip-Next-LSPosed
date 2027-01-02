@@ -51,6 +51,12 @@ public abstract class BaseMethodHook {
             return throwable != null;
         }
 
+        public void setThrowable(Throwable throwable) {
+            this.throwable = throwable;
+            this.result = null;
+            this.returnEarly = true;
+        }
+
         public void setResultInternal(Object result) {
             this.result = result;
             this.throwable = null;
@@ -99,9 +105,17 @@ public abstract class BaseMethodHook {
 
     protected void afterMethod(MethodHookParam param) throws Throwable {}
 
+    public final void invokeBeforeOrThrow(MethodHookParam param) throws Throwable {
+        beforeMethod(param);
+    }
+
+    public final void invokeAfterOrThrow(MethodHookParam param) throws Throwable {
+        afterMethod(param);
+    }
+
     public final void invokeBefore(MethodHookParam param) {
         try {
-            beforeMethod(param);
+            invokeBeforeOrThrow(param);
         } catch (Throwable e) {
             onError(e);
         }
@@ -109,7 +123,7 @@ public abstract class BaseMethodHook {
 
     public final void invokeAfter(MethodHookParam param) {
         try {
-            afterMethod(param);
+            invokeAfterOrThrow(param);
         } catch (Throwable e) {
             onError(e);
         }
