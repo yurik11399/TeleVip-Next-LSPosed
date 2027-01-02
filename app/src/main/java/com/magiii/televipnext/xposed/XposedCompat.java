@@ -36,6 +36,10 @@ public final class XposedCompat {
 
         void log(int priority, String tag, String msg);
 
+        default void log(int priority, String tag, String msg, Throwable tr) {
+            log(priority, tag, msg + (tr != null ? "\\n" + Log.getStackTraceString(tr) : ""));
+        }
+
         default String getFrameworkSummary() {
             return "Unknown";
         }
@@ -138,6 +142,32 @@ public final class XposedCompat {
             sb.append(ver);
         }
         return sb.toString();
+    }
+
+    /** Formats framework metadata reported by the Legacy Xposed API. */
+    public static String formatLegacyFrameworkSummary(
+            String bridgeTag,
+            String classLoaderDesc,
+            boolean hasLspatchMarker,
+            int xposedApiVersion) {
+        String name;
+        if (hasLspatchMarker) {
+            name = "LSPatch";
+        } else {
+            name = inferFrameworkFromToken(bridgeTag);
+            if (name.isEmpty()) name = inferFrameworkFromToken(classLoaderDesc);
+            if (name.isEmpty() && bridgeTag != null) {
+                String cleaned = bridgeTag.trim();
+                if (cleaned.endsWith("-Bridge")) {
+                    cleaned = cleaned.substring(0, cleaned.length() - "-Bridge".length()).trim();
+                }
+                if (!cleaned.isEmpty() && !"Xposed".equalsIgnoreCase(cleaned)) name = cleaned;
+            }
+            if (name.isEmpty()) name = "Xposed";
+        }
+        return xposedApiVersion > 0
+                ? name + " (Legacy API " + xposedApiVersion + ")"
+                : name + " (Legacy)";
     }
 
     private static String inferFrameworkFromToken(String token) {
