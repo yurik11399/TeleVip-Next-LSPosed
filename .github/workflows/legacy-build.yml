@@ -1,4 +1,4 @@
-name: Legacy API 93 Test Build
+name: Legacy LSPosed Debug Build
 
 on:
   workflow_dispatch:
