@@ -2,6 +2,13 @@
 -keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*
 -keepattributes SourceFile,LineNumberTable
 
+# Legacy Xposed entry point is referenced by the xposed_init asset.
+-keep public class com.magiii.televipnext.MainHook {
+    public <init>();
+    public void initZygote(de.robv.android.xposed.IXposedHookZygoteInit$StartupParam);
+    public void handleLoadPackage(de.robv.android.xposed.callbacks.XC_LoadPackage$LoadPackageParam);
+}
+
 # Modern Xposed API 101/102 (compileOnly libxposed-api)
 -dontwarn io.github.libxposed.**
 -adaptresourcefilecontents META-INF/xposed/java_init.list
